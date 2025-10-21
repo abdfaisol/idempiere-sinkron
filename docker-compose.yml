@@ -1,0 +1,12 @@
+version: "3.8"
+services:
+  app:
+    build: .
+    environment:
+      # public database; replace if you want another connection string
+      DATABASE_URL: "postgresql://postgres:gEJIfovgvDAroHhqRiKhYVvrkn2OqXfF3tw8xJmnvw7JhrZgN24pTD9iWMIUIUL6@prasi.avolut.com:8741/kig-bank"
+      NODE_ENV: production
+    ports:
+      - "5998:3000"
+    volumes:
+      - ./uploads:/app/uploads
