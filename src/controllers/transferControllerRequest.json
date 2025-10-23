@@ -1,0 +1,26 @@
+{
+  "partnerReferenceNo": "2020102900000000000001",
+  "amount": {
+    "value": "12345678.00",
+    "currency": "IDR"
+  },
+  "beneficiaryAccountNo": "2000100101",
+  "beneficiaryEmail": "yories.yolanda@work.bri.co.id ",
+  "currency": "IDR",
+  "customerReference": "10052019",
+  "feeType": "BEN",
+  "remark": "remark test",
+  "sourceAccountNo": "2000200202",
+  "transactionDate": "2019-07-03T12:08:56+07:00",
+  "originatorInfos": [
+    {
+      "originatorCustomerNo": "999901000003300",
+      "originatorCustomerName": "Hafizh",
+      "originatorBankCode": "002"
+    }
+  ],
+  "additionalInfo": {
+    "deviceId": "12345679237",
+    "channel": "mobilephone"
+  }
+}

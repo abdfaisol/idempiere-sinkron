@@ -71,6 +71,9 @@ export const setRoutes = () => {
       });
     }
   });
+  router.post("/transfer", authMiddleware, async (req, res) =>
+    transferController.MidsuitPayment(req, res)
+  );
   // Signature generation for testing (uses PRIVATE_KEY_PATH file)
   router.post("/generate-signature", (req, res) =>
     signController.generateSignature(req, res)

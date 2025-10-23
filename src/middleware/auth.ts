@@ -57,8 +57,11 @@ export async function getUserFromToken(token: string) {
   if (!session) return null;
   const user = await prisma.users.findFirst({
     where: { user_id: session.user_id },
-    include: { tenants: true, database: true },
+    include: { tenants: true, database: true, banks: true, parameters: true },
   });
   if (!user) return null;
-  return { user, session } as { user: any; session: any };
+  return { user, session } as {
+    user: any;
+    session: any;
+  };
 }

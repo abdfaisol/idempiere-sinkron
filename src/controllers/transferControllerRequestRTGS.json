@@ -1,0 +1,37 @@
+{
+  "partnerReferenceNo": "2020102900000000000001",
+  "amount": {
+    "value": "12345678.00",
+    "currency": "IDR"
+  },
+  "beneficiaryAccountName": "Yories Yolanda",
+  "beneficiaryAccountNo": "8000800808",
+  "beneficiaryAddress": "Palembang",
+  "beneficiaryBankCode": "008",
+  "beneficiaryBankName": "Bank BRI",
+  "beneficiaryCustomerResidence": "1",
+  "beneficiaryCustomerType": "1",
+  "beneficiaryEmail": "yories.yolanda@work.bri.co.id",
+  "currency": "IDR",
+  "customerReference": "10052019",
+  "feeType": "BEN",
+  "kodepos": "12250",
+  "receiverPhone": "080901020304",
+  "remark": "remark test",
+  "senderCustomerResidence": "1",
+  "senderCustomerType": "1",
+  "senderPhone": "080901020304",
+  "sourceAccountNo": "2000200202",
+  "originatorInfos": [
+    {
+      "originatorCustomerNo": "999901000003300",
+      "originatorCustomerName": "Hafizh",
+      "originatorBankCode": "002"
+    }
+  ],
+  "transactionDate": "2019-07-03T12:08:56+07:00",
+  "additionalInfo": {
+    "deviceId": "12345679237",
+    "channel": "mobilephone"
+  }
+}
