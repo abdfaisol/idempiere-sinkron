@@ -45,9 +45,7 @@ export default async function ({
       .replace("{accesstoken}", get(data, "accesstoken"))
       .replace("{requestbody}", hashBody)
       .replace("{timestamp}", get(data, "timestamp"));
-    console.log(stringToSign);
     const pathPublicKey = user.public_key_file;
-    console.log(user);
     if (!pathPublicKey) {
       throw new Error("No public key file associated with the user");
     }
@@ -63,11 +61,7 @@ export default async function ({
       throw new Error("Public key file not found");
     }
     const cerPem = readCertAsPEM(fullPath);
-    console.log({
-      stringToVerify: stringToSign,
-      signatureBase64: get(data, "signature"),
-      certPem: cerPem,
-    });
+
     const result = verifyRsaSignature({
       stringToVerify: stringToSign,
       signatureBase64: get(data, "signature"),

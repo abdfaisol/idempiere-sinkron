@@ -44,7 +44,6 @@ export async function vaMiddleware(
           typeVerify: "transaction",
         },
       });
-      console.log({ result });
       if (!result) {
         return res.status(401).json({
           responseCode: "4012400",

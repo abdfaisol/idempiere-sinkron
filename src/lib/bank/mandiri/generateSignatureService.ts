@@ -40,11 +40,6 @@ export default async function ({
     AccessToken: accessToken,
   };
   const mandiriUrl = String(get(user, "endpoint") || process.env.PAYMENT_URL);
-  console.log({
-    url: `${mandiriUrl}/api/v1.0/utilities/signature-service`,
-    headers,
-    body: { ...get(data, "body", {}) },
-  });
   const resp = await axios.post(
     `${mandiriUrl}/api/v1.0/utilities/signature-service`,
     { ...get(data, "body", {}) },

@@ -21,10 +21,7 @@ export default async function ({ data }: { data: any }) {
     Private_Key: getParameter(user, "private_key") || "",
   };
   const mandiriUrl = String(get(user, "endpoint") || process.env.PAYMENT_URL);
-  console.log({
-    headers,
-    url: `${mandiriUrl}/api/v1.0/utilities/signature-auth`,
-  });
+
   const resp = await axios.post(
     `${mandiriUrl}/api/v1.0/utilities/signature-auth`,
     {},

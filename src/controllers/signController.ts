@@ -112,7 +112,6 @@ export async function createSignature({
   pattern: string;
   passphrase?: string;
 }) {
-  console.log(data);
   if (data?.accesstoken) {
     const session = await db.sessions.findFirst({
       where: { token_hash: hashToken(data.accesstoken) },

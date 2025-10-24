@@ -21,7 +21,6 @@ export default async function ({
   session: any;
   data: any;
 }) {
-  console.log(user);
   // sample implementation — adapt to real bank payload and API calls
   const { invoiceId } = data || {};
   if (!user.database) throw new Error("User database information is missing");
