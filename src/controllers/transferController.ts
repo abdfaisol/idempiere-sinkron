@@ -126,14 +126,6 @@ export async function MidsuitPayment(req: Request, res: Response) {
       senderCustomerType: "2",
     };
   }
-  // if (true) {
-  //   return res.status(200).json({
-  //     requestBody,
-  //     bankCode,
-  //     bankCodeUser,
-  //     isSame: bankCode.code === bankCodeUser,
-  //   });
-  // }
 
   if (isRTKGS) {
     // method RTGS
