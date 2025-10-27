@@ -13,10 +13,13 @@ export default async function ({
   const isGenerateNewToken = get(data, "isGenerateNewToken", false);
   let timestamp = data.timestamp;
   let accessToken = data.accessToken;
+  let isNewTimestamp = get(data, "isNewTimestamp", true);
   if (isGenerateNewToken) {
     const signatureAuth = await generateSignatureAuth({
       data: {
         clientbank_id: user.clientbank_id,
+        timestamp: timestamp,
+        isNewTimestamp,
       },
     });
     timestamp = signatureAuth.timestamp;
@@ -48,5 +51,5 @@ export default async function ({
       timeout: 15000,
     }
   );
-  return { ...resp.data, timestamp, accessToken };
+  return { ...resp.data, timestamp, accessToken, headers };
 }

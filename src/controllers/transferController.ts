@@ -1,5 +1,4 @@
 import { Request, Response } from "express";
-import callGateFromReq from "../lib/gateClient";
 import getTokenAuth from "../lib/getTokenAuth";
 import { getUserFromToken } from "../middleware/auth";
 import { dbQueryClient } from "../lib/dbQueryClient";
@@ -29,11 +28,26 @@ export async function inquiry(req: Request, res: Response) {
           return res.status(400).json({ error: `missing body field ${f}` });
         }
       }
-
-      const result = await callGateFromReq(req, {
+      const parameters = await db.parameters.findFirst({
+        where: {
+          param_key: "partnerServiceId",
+          param_value: get(body, "partnerServiceId"),
+        },
+      });
+      const user = await db.users.findFirst({
+        where: { user_id: parameters?.user_id },
+        include: {
+          database: true,
+          banks: true,
+          parameters: true,
+          tenants: true,
+        },
+      });
+      const result = await callGate({
         client: "mandiri",
         action: "getInvoiceVirtualAccount",
         data: { ...body },
+        user: user,
       });
 
       return res.status(200).json({
@@ -46,7 +60,9 @@ export async function inquiry(req: Request, res: Response) {
     }
   } catch (err) {
     console.error("transfer inquiry error:", err);
-    return res.status(500).json({ error: "internal_error" });
+    return res
+      .status(500)
+      .json({ error: "internal_error", message: get(err, "message") });
   }
 }
 

@@ -29,6 +29,7 @@ export default async function ({
     virtualAccountNo: invoiceId,
     dbName: get(user, "database.name", ""),
   });
+
   if (!c_bpartner) {
     throw new Error("C_BPartner_ID not found for the given Virtual Account No");
   }
@@ -42,6 +43,16 @@ export default async function ({
       is_pay: "N",
     },
   });
+  // console.log({
+  //   _sum: {
+  //     grandtotal: true,
+  //   },
+  //   where: {
+  //     c_bpartner_id: c_bpartner.c_bpartner_id,
+  //     db_id: user.database.db_id,
+  //     is_pay: "N",
+  //   },
+  // });
   if (lo.get(grandtotal, "_sum.grandtotal") === null) {
     throw new Error(
       "No outstanding amount found for the given Virtual Account No"

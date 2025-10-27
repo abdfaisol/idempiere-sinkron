@@ -5,6 +5,7 @@ import crypto from "crypto";
 import db from "../db";
 import { get, set } from "lodash";
 import { hashToken } from "../middleware/auth";
+import generateSignatureService from "../lib/bank/mandiri/generateSignatureService";
 
 const KEY_PATH =
   process.env.PRIVATE_KEY_PATH || path.join(__dirname, "../../secrets/key.pem");
@@ -306,6 +307,35 @@ export async function verifySignature(req: Request, res: Response) {
     return res.json({ valid, details: { algorithm: "RSA-SHA256", timestamp } });
   } catch (err: any) {
     console.error("verifySignature error", err);
+    return res.status(500).json({ error: err.message || "internal error" });
+  }
+}
+export async function generateSignatureBank(req: Request, res: Response) {
+  try {
+    const data = req.body || {};
+    const clientId = get(data, "client_id") || get(data, "clientId");
+    const user = await db.users.findFirst({
+      where: { clientbank_id: clientId },
+      include: { database: true, parameters: true, tenants: true, banks: true },
+    });
+    const signatureService = await generateSignatureService({
+      data: {
+        isGenerateNewToken: true,
+        client_secret: get(data, "client_secret") || "",
+        endpointurl: get(data, "endpointurl") || "",
+        body: get(data, "requestBody", {}),
+      },
+      user: user as any,
+    });
+    return res.json({
+      ...signatureService,
+      algorithm: "RSA-SHA256",
+      client_secret: get(data, "client_secret") || "",
+      endpointurl: get(data, "endpointurl") || "",
+      body: get(data, "requestBody", {}),
+    });
+  } catch (err: any) {
+    console.error("generateSignature error", err);
     return res.status(500).json({ error: err.message || "internal error" });
   }
 }

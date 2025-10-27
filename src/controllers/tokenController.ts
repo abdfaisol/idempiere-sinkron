@@ -5,6 +5,9 @@ import path from "path";
 import { hashToken } from "../middleware/auth";
 import db from "../db";
 import { formatTimestamp } from "../lib/formatTimestamp";
+import callGate from "../lib/gate";
+import { getParameter } from "../lib/getParameter";
+import { get } from "lodash";
 
 function loadCertForUser(user: any): string | null {
   // try deriving .cer from private_key_file
@@ -171,6 +174,59 @@ export async function b2bAccessToken(req: Request, res: Response) {
       accessToken: token,
       tokenType: "Bearer",
       expiresIn: formatTimestamp(expiresAt),
+    });
+  } catch (err: any) {
+    console.error("b2bAccessToken error", err);
+    return res
+      .status(500)
+      .json({ responseCode: "5000000", responseMessage: "internal error" });
+  }
+}
+
+export async function signatureBank(req: Request, res: Response) {
+  try {
+    const clientKey = (req.headers["x-token-key"] ||
+      req.headers["X-TOKEN-KEY"] ||
+      req.headers["x-token-key" as any]) as string;
+    const data = req.body || {};
+    const requiredHeader = ["X-TOKEN-KEY"];
+    const requiredBody = ["endpointurl", "requestBody"];
+    for (const h of requiredHeader) {
+      if (!req.headers[h.toLowerCase()]) {
+        return res.status(400).json({ error: `missing header ${h}` });
+      }
+    }
+    for (const b of requiredBody) {
+      if (!data[b]) {
+        return res.status(400).json({ error: `missing body ${b}` });
+      }
+    }
+    const user = await db.users.findFirst({
+      where: { token_access: clientKey },
+      include: {
+        parameters: true,
+      },
+    });
+    if (!user) {
+      return res.status(401).json({
+        responseCode: "4017300",
+        responseMessage: "Unauthorized. Client ID not found",
+      });
+    }
+    const signature = await callGate({
+      client: "mandiri",
+      action: "generateSignatureService",
+      data: {
+        isGenerateNewToken: true,
+        client_secret: getParameter(user, "client_secret") || "",
+        endpointurl: get(data, "endpointurl", ""),
+        body: get(data, "requestBody", {}),
+      },
+      user,
+    });
+
+    return res.json({
+      ...signature,
     });
   } catch (err: any) {
     console.error("b2bAccessToken error", err);

@@ -78,6 +78,10 @@ export const setRoutes = () => {
   router.post("/generate-signature", (req, res) =>
     signController.generateSignature(req, res)
   );
+  // Signature generation for testing (uses PRIVATE_KEY_PATH file)
+  router.post("/generate-signature-bank", (req, res) =>
+    signController.generateSignature(req, res)
+  );
   // Verify signature using public cert (default: public/mandiri/midsuit.cer)
   router.post("/verify-signature", (req, res) =>
     signController.verifySignature(req, res)
@@ -109,6 +113,9 @@ export const setRoutes = () => {
   );
   versionRouter.post("/access-token/b2b", (req, res) =>
     tokenController.b2bAccessToken(req, res)
+  );
+  versionRouter.post("/utilities/signature-service", (req, res) =>
+    tokenController.signatureBank(req, res)
   );
   router.use("/:version", versionRouter);
 

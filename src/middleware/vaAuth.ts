@@ -1,8 +1,8 @@
 import { Request, Response, NextFunction } from "express";
-import { authMiddleware, hashToken } from "./auth";
 import { db } from "../db";
-import callGateFromReq from "../lib/gateClient";
 import { get } from "lodash";
+import generateSignatureService from "../lib/bank/mandiri/generateSignatureService";
+import { getParameter } from "../lib/getParameter";
 
 export async function vaMiddleware(
   req: Request,
@@ -20,84 +20,53 @@ export async function vaMiddleware(
     if (!token) {
       return res.status(401).json({ error: "missing token" });
     }
-    const session = await db.sessions.findFirst({
-      where: { token_hash: hashToken(token), is_revoked: false },
-      include: { users: true },
+    const data = req.body || {};
+    if (!get(data, "partnerServiceId")) {
+      return res.status(400).json({
+        responseCode: "2002400",
+        responseMessage: `Invalid Mandatory Field partnerServiceId`,
+      });
+    }
+    const parameters = await db.parameters.findFirst({
+      where: {
+        param_key: "partnerServiceId",
+        param_value: get(data, "partnerServiceId"),
+      },
     });
-    if (!session) {
-      return res.status(401).json({ error: "invalid token" });
-    }
-    if (!timestamp || !signature) {
-      return res.status(400).json({ error: "missing required headers" });
-    }
-    try {
-      const result = await callGateFromReq(req, {
-        client: "mandiri",
-        action: "verifySignature",
-        data: {
-          timestamp,
-          signature,
-          httpmethod: req.method === "POST" ? "POST" : "GET",
-          endpointurl: req.originalUrl,
-          accesstoken: token,
-          requestbody: req.body,
-          typeVerify: "transaction",
-        },
+    if (!parameters) {
+      return res.status(404).json({
+        responseCode: "4042412",
+        responseMessage: `Invalid partnerServiceId`,
       });
-      if (!result) {
-        return res.status(401).json({
-          responseCode: "4012400",
-          responseMessage: `Unauthorized`,
-        });
-      }
-    } catch (err) {
-      const message: any = get(err, "message", "internal_error");
-      if (
-        message === "Invalid access token" ||
-        message === "Access token expired"
-      ) {
-        return res.status(401).json({
-          responseCode: "4012400",
-          responseMessage: `Unauthorized ${message}`,
-        });
-      } else {
-        console.error("vaMiddleware error", err);
-        return res.status(500).json({
-          responseCode: "5002401",
-          responseMessage: `Internal Server Error  ${message}`,
-        });
-      }
     }
-    // Prefer RSA verification if the user record contains a public cert
-    const user = session.users;
-    // some projects store certs in different user columns; access via any to avoid TS errors
-    const uAny = user as any;
-    const certPem = (uAny &&
-      (uAny.public_cert ||
-        uAny.cert_pem ||
-        uAny.certificate ||
-        uAny.publicCert)) as string | undefined;
-    const clientId = (uAny &&
-      (uAny.client_id ||
-        uAny.clientbank_id ||
-        uAny.clientKey ||
-        uAny.clientkey)) as string | undefined;
-
-    let ok = false;
-
-    if (authHeader) {
-      const token = authHeader.slice("Bearer ".length).trim();
-      const tokenHash = hashToken(token);
-      const session = await db.sessions.findFirst({
-        where: { token_hash: tokenHash, is_revoked: false },
+    const users = await db.users.findFirst({
+      where: { user_id: parameters.user_id },
+      include: { database: true, banks: true, parameters: true, tenants: true },
+    });
+    const signatureService = await generateSignatureService({
+      data: {
+        accessToken: token,
+        timestamp: timestamp,
+        isNewTimestamp: false,
+        isGenerateNewToken: false,
+        client_secret: getParameter(users, "client_secret") || "",
+        endpointurl: req.originalUrl,
+        body: data,
+      },
+      user: users as any,
+    });
+    const signatureServiceResult = signatureService.signature;
+    if (signatureServiceResult !== signature) {
+      return res.status(401).json({
+        responseCode: "4012400",
+        responseMessage: `Unauthorized. Invalid signature`,
       });
-      // If we have an auth header, we're good
-      return authMiddleware(req as any, res, next as any);
-    } else {
-      return res.status(401).json({ error: "missing token" });
     }
+    next();
   } catch (err) {
     console.error("vaMiddleware error", err);
-    return res.status(500).json({ error: "internal_error" });
+    return res
+      .status(500)
+      .json({ error: "internal_error", message: get(err, "message") });
   }
 }

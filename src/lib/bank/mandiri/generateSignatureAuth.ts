@@ -12,7 +12,9 @@ export default async function ({ data }: { data: any }) {
   });
   if (!user) throw new Error("User not found");
   const clientId = data.clientbank_id;
-  const timestamp = formatTimestamp();
+  const timestamp = get(data, "isNewTimestamp", true)
+    ? formatTimestamp()
+    : get(data, "timestamp", formatTimestamp());
   const headers: Record<string, any> = {
     "Content-Type": "application/json",
     Accept: "application/json",
